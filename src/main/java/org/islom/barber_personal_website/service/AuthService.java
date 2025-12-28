@@ -32,12 +32,12 @@ public class AuthService {
 
     public void sendOtp(SendOtpRequest request) {
         log.info("Sending OTP to: {}", request.phoneNumber());
-        CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
-            otpService.generateAndSendOtp(request.phoneNumber());
-        }, executor).exceptionally(ex -> {
-            log.error("Failed to send OTP to {}: {}", request.phoneNumber(), ex.getMessage());
-            return null;
-        });
+        CompletableFuture<Void> future = CompletableFuture.
+                runAsync(() -> otpService.generateAndSendOtp(request.phoneNumber()), executor)
+                .exceptionally(ex -> {
+                    log.error("Failed to send OTP to {}: {}", request.phoneNumber(), ex.getMessage());
+                    return null;
+                });
         future.join();
     }
 
