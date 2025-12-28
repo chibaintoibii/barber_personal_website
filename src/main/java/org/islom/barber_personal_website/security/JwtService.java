@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,17 +18,21 @@ import java.util.function.Function;
 @Service
 @Slf4j
 @RequiredArgsConstructor
+@Getter
 public class JwtService {
     @Value("${token.signing.key}")
     private String jwtSigningKey;
+
+    @Value("${jwt.expiration:86400000}")
+    private Long expirationTime;
 
     public String extractPhoneNumber(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    public String generateToken(String username) {
+    public String generateToken(String phoneNumber) {
         return Jwts.builder()
-                .setSubject(username)
+                .setSubject(phoneNumber)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 10)) // 15 minutes
                 .signWith(getSigningKey())

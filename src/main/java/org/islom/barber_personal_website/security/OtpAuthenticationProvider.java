@@ -43,6 +43,7 @@ public class OtpAuthenticationProvider implements AuthenticationProvider {
                 )));
 
         if (!user.isEnabled()) {
+            log.warn("User account is disabled for phone: {}", phoneNumber);
             throw new BadCredentialsException("User account is disabled");
         }
 

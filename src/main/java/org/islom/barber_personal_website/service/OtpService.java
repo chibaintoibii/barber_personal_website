@@ -1,6 +1,7 @@
 package org.islom.barber_personal_website.service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.islom.barber_personal_website.entity.redis.OtpData;
 import org.islom.barber_personal_website.entity.redis.RateLimit;
@@ -9,6 +10,7 @@ import org.islom.barber_personal_website.exception.RateLimitException;
 import org.islom.barber_personal_website.repository.redis.OtpRedisRepository;
 import org.islom.barber_personal_website.repository.redis.RateLimitRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -30,7 +32,8 @@ public class OtpService {
     @Value("${otp.rate-limit.max-requests:3}")
     private int maxRateLimitRequests;
 
-    public String generateAndSendOtp(String phoneNumber) {
+    @Async
+    public void generateAndSendOtp(String phoneNumber) {
         checkRateLimit(phoneNumber);
 
         deleteExistingOTPs(phoneNumber);
@@ -49,7 +52,6 @@ public class OtpService {
         incrementRateLimit(phoneNumber);
         log.info("OTP generated for {}: {}", phoneNumber, code);
         sendSms(phoneNumber, code);
-        return code;
     }
 
     @Value("${otp.rate-limit.window-seconds:60}")
@@ -80,10 +82,11 @@ public class OtpService {
         return true;
 
     }
-
+    @SneakyThrows
     private void sendSms(String phoneNumber, String code) {
         //todo: integrate with SMS provider like twilio or eskiz.uz
-        log.info("Sending SMS to {}: Your OTP code is {}", phoneNumber, code);
+        Thread.sleep(5000); // Simulate delay
+        log.info("SMS sent to {}: Your OTP code is {}", phoneNumber, code);
     }
 
     private void incrementRateLimit(String phoneNumber) {

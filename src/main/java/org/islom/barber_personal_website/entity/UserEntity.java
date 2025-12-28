@@ -22,6 +22,7 @@ import java.util.List;
 @NoArgsConstructor
 public class UserEntity implements UserDetails {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(nullable = false, unique = true, length = 50, name = "phone_number")
@@ -43,7 +44,7 @@ public class UserEntity implements UserDetails {
     private Role role = Role.CUSTOMER;
 
     @Column(nullable = false)
-    private boolean enabled = false;
+    private boolean enabled = true;
 
 
     @Override
